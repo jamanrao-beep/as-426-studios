@@ -27,7 +27,15 @@ function CategoryIcon({ name }: { name: string }) {
   return <Icon size={22} strokeWidth={1.5} />;
 }
 
-export default function MenuView({ restaurant }: { restaurant: string }) {
+export default function MenuView({
+  restaurant,
+  qrSlug,
+  initialTable,
+}: {
+  restaurant: string;
+  qrSlug?: string;
+  initialTable?: string;
+}) {
   const { lang, setLang, t } = useLang();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [popular, setPopular] = useState<string[]>([]);
@@ -87,10 +95,14 @@ export default function MenuView({ restaurant }: { restaurant: string }) {
   useEffect(() => {
     try {
       setLarge(localStorage.getItem("ts-large") === "1");
-      const g = localStorage.getItem("ts-guest:" + restaurant);
-      if (g) setSvcTable((JSON.parse(g) as { table?: string }).table || "");
+      if (initialTable) {
+        setSvcTable(initialTable);
+      } else {
+        const g = localStorage.getItem("ts-guest:" + restaurant);
+        if (g) setSvcTable((JSON.parse(g) as { table?: string }).table || "");
+      }
     } catch {}
-  }, [restaurant]);
+  }, [restaurant, initialTable]);
 
   function toggleLarge() {
     setLarge((v) => {
@@ -702,7 +714,7 @@ export default function MenuView({ restaurant }: { restaurant: string }) {
             <h2>{t("How did we do?")}</h2>
             <p>Send your thoughts directly to {menu.name}.</p>
           </div>
-          <a className="primary" href={"/r/" + encodeURIComponent(restaurant) + "/review"}>
+          <a className="primary" href={"/r/" + encodeURIComponent(qrSlug || restaurant) + "/review"}>
             {t("Leave a review")}
           </a>
         </section>

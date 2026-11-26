@@ -4,12 +4,22 @@ import { logAudit } from "@/lib/audit";
 import { isGuestEmail, GUEST_MAX_DISHES } from "@/lib/saas";
 import { featureOff } from "@/lib/enforce";
 import { readJson } from "@/lib/http";
+import { decodeQrSlug } from "@/lib/qr-token";
 
 export async function GET(req: Request) {
   try {
     const u = new URL(req.url);
-    const id = u.searchParams.get("restaurant");
+    const rawId = u.searchParams.get("restaurant");
     const admin = u.searchParams.get("admin") === "1";
+
+    let id = rawId;
+    if (rawId && rawId.startsWith("q_")) {
+      const decoded = decodeQrSlug(rawId);
+      if (!decoded.valid) {
+        return Response.json({ error: "Invalid or tampered QR code. Manual changes to the URL are restricted." }, { status: 403 });
+      }
+      id = decoded.restaurantId!;
+    }
 
     if (!id || !validSlug(id)) {
       return Response.json({ error: "Scan your restaurant’s QR code to open its menu." }, { status: 400 });

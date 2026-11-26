@@ -3,6 +3,7 @@ import { logAudit } from "@/lib/audit";
 import { z } from "zod";
 import { featureOff } from "@/lib/enforce";
 import { fail, readJson } from "@/lib/http";
+import { encodeQrSlug } from "@/lib/qr-token";
 
 export async function GET(req: Request) {
   try {
@@ -50,11 +51,14 @@ export async function GET(req: Request) {
 
     let rows = dbRestaurants.results.map((r) => {
       const mInfo = menuMap.get(r.id);
+      const qrSlug = encodeQrSlug(r.id);
       return {
         ...r,
         count: mInfo?.count || 0,
         active: r.status === "active" && (mInfo ? mInfo.active : true),
         manager_qr_visible: r.manager_qr_visible !== 0,
+        qr_slug: qrSlug,
+        qr_url: `/r/${qrSlug}`,
       };
     });
 

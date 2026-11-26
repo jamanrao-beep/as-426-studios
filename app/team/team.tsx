@@ -98,6 +98,8 @@ interface Restaurant {
   note?: string;
   status?: string;
   manager_qr_visible?: boolean;
+  qr_slug?: string;
+  qr_url?: string;
 }
 
 const blankDish: Dish = {
@@ -317,7 +319,9 @@ export default function Team({
       return;
     }
     load(id);
-    const url = `${window.location.origin}/r/${id}`;
+    const rObj = restaurants.find((r) => r.id === id);
+    const slugToUse = rObj?.qr_slug || id;
+    const url = `${window.location.origin}/r/${slugToUse}`;
     setCustomerUrl(url);
     QRCode.toDataURL(url, {
       width: 600,
@@ -326,7 +330,7 @@ export default function Team({
     })
       .then(setQr)
       .catch(() => setQr(""));
-  }, [id]);
+  }, [id, restaurants]);
 
   useEffect(() => {
     function leave(e: BeforeUnloadEvent) {
@@ -539,7 +543,7 @@ export default function Team({
         </div>
         <div className="mobile-header-actions">
           {id && (
-            <a href={"/r/" + id} target="_blank" rel="noreferrer" title="View customer menu" className="mobile-menu-action">
+            <a href={"/r/" + (restaurants.find((r) => r.id === id)?.qr_slug || id)} target="_blank" rel="noreferrer" title="View customer menu" className="mobile-menu-action">
               <ExternalLink size={16} />
             </a>
           )}
@@ -703,7 +707,7 @@ export default function Team({
               </button>
             )}
             {id && (
-              <a href={"/r/" + id} target="_blank" rel="noreferrer">
+              <a href={"/r/" + (restaurants.find((r) => r.id === id)?.qr_slug || id)} target="_blank" rel="noreferrer">
                 View customer menu <ExternalLink size={15} />
               </a>
             )}
@@ -973,8 +977,8 @@ export default function Team({
               </p>
 
               <label>
-                Permanent menu path
-                <input readOnly value={"/r/" + id} />
+                Encrypted QR Menu Link
+                <input readOnly value={"/r/" + (restaurants.find((r) => r.id === id)?.qr_slug || id)} />
               </label>
 
               {/* MANAGER QR VISIBILITY CONTROL (SUPER ADMIN ONLY) */}
