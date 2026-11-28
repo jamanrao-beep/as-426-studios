@@ -122,7 +122,7 @@ export default async function Page({
     if (result?.menu.active) {
       return <ReviewForm restaurant={targetId} name={result.menu.name} />;
     }
-  } catch {}
+  } catch { }
 
   return (
     <main className="access">
